@@ -1,0 +1,2 @@
+# GRUB modules used by live-build to add EFI/BOOT/BOOTIA32.EFI to amd64 images.
+grub-efi-ia32-bin

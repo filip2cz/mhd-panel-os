@@ -11,6 +11,7 @@ lb config noauto \
   --archive-areas "main non-free-firmware" \
   --firmware-chroot true \
   --firmware-binary true \
+  --uefi-secure-boot auto \
   --debian-installer false \
   --memtest none \
   "$@"
