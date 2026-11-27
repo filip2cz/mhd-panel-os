@@ -1,0 +1,60 @@
+name: Build Debian image
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: debian:stable-slim
+      # live-build needs mount/chroot privileges while assembling the target system.
+      options: --privileged
+
+    steps:
+      - name: Install builder dependencies and git
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates \
+            git \
+            live-build \
+            debootstrap \
+            xorriso \
+            squashfs-tools \
+            dosfstools \
+            mtools \
+            syslinux-common \
+            syslinux-utils \
+            grub-efi-amd64-bin \
+            grub-pc-bin
+
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Build raw disk image
+        run: |
+          lb config
+          lb build
+
+          image="mhd-panel-os-${GITHUB_REF_NAME}-amd64.img"
+          mv live-image-amd64.img "$image"
+          sha256sum "$image" > "$image.sha256"
+
+      - name: Create draft release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ github.ref_name }}
+          draft: true
+          generate_release_notes: true
+          files: |
+            mhd-panel-os-*.img
+            mhd-panel-os-*.img.sha256
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
