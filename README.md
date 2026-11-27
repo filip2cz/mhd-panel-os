@@ -7,8 +7,9 @@ Minimal Debian live disk image, prepared as a base for the MHD panel software:
 
 Push a tag beginning with `v` (for example `v0.1.0`) to build the image. The
 GitHub Actions workflow creates a **draft** release containing a raw amd64
-`.img` disk image and its SHA-256 checksum. The image uses Debian stable and
-contains no project-specific software yet.
+`.img` disk image and its SHA-256 checksum, but only after a QEMU boot check
+with 32-bit UEFI succeeds. The image uses Debian stable and contains no
+project-specific software yet.
 
 ## Image behavior
 

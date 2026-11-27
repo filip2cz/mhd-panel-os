@@ -2,8 +2,11 @@ name: Build Debian image
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: write
@@ -32,7 +35,9 @@ jobs:
             syslinux-common \
             syslinux-utils \
             grub-efi-amd64-bin \
-            grub-pc-bin
+            grub-pc-bin \
+            qemu-system-x86 \
+            ovmf-ia32
 
       - name: Check out source
         uses: actions/checkout@v7
@@ -45,6 +50,9 @@ jobs:
           image="mhd-panel-os-${GITHUB_REF_NAME}-amd64.img"
           mv live-image-amd64.img "$image"
           sha256sum "$image" > "$image.sha256"
+
+      - name: Boot image with 32-bit UEFI in QEMU
+        run: ./scripts/test-image-boot.sh "mhd-panel-os-${GITHUB_REF_NAME}-amd64.img"
 
       - name: Create draft release
         uses: softprops/action-gh-release@v3

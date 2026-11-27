@@ -12,6 +12,7 @@ lb config noauto \
   --firmware-chroot true \
   --firmware-binary true \
   --uefi-secure-boot auto \
+  --bootappend-live "boot=live components console=tty0 console=ttyS0,115200n8" \
   --debian-installer false \
   --memtest none \
   "$@"
